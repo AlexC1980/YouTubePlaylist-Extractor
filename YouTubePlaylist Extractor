@@ -1,0 +1,51 @@
+Step 1: Installation (One Time)
+You need Python installed on your computer. Then, open a terminal (CMD or PowerShell) and install the required library:
+
+pip install yt-dlp
+
+Step 2: Python Code
+Create a file called extractor.py and paste the following code:
+
+import yt_dlp
+import os
+
+def extrage_playlist(url_playlist):
+    ydl_opts = {
+        'extract_flat': True,
+        'quiet': True,
+        'no_warnings': True,
+        'ignoreerrors': True,
+    }
+
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            print("Se extrag datele de pe YouTube... te rog așteaptă.")
+            info = ydl.extract_info(url_playlist, download=False)
+            
+            if 'entries' in info:
+                video_links = [f"https://www.youtube.com/watch?v={e['id']}" 
+                               for e in info['entries'] if e is not None]
+                
+                # Calea către Desktop-ul tău
+                desktop = os.path.join(os.path.join(os.environ['USERPROFILE']), 'Desktop')
+                cale_fisier = os.path.join(desktop, "rezultate_playlist.txt")
+                
+                try:
+                    with open(cale_fisier, "w", encoding="utf-8") as f:
+                        for link in video_links:
+                            f.write(link + "\n")
+                    
+                    print(f"\n✅ Succes! Am găsit {len(video_links)} videoclipuri.")
+                    print(f"📂 Fișierul a fost creat pe Desktop: {cale_fisier}")
+                except Exception as e:
+                    print(f"\n❌ EROARE la scrierea fișierului: {e}")
+            else:
+                print("\n❌ Nu am găsit videoclipuri în acest playlist.")
+                
+    except Exception as e:
+        print(f"\n❌ A apărut o eroare la conexiunea cu YouTube: {e}")
+
+if __name__ == "__main__":
+    link_introdus = input("Introdu link-ul playlist-ului YouTube: ")
+    extrage_playlist(link_introdus)
+    input("\nApasă Enter pentru a închide...")
